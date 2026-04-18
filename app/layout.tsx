@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { DM_Sans, Playfair_Display } from "next/font/google"
 
+const dmSans = DM_Sans({ subsets: ["latin"] })
+const playfair = Playfair_Display({ subsets: ["latin"] })
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
