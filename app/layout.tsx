@@ -15,8 +15,8 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "PassportPrint",
-  description: "Passport photo studio tool",
+  title: "Passport-Photo-Maker",
+  description: "Passport photo studio tool"
 };
 
 export default function RootLayout({
