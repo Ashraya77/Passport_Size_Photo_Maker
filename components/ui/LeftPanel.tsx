@@ -7,9 +7,18 @@ interface LeftPanelProps {
   contrast: number;   setContrast:   (v: number) => void;
   saturation: number; setSaturation: (v: number) => void;
   sharpness: number;  setSharpness:  (v: number) => void;
+  onRemoveBg: () => void;
+  isRemovingBg: boolean;
 }
 
-export function LeftPanel({ hasImage, onFile, brightness, setBrightness, contrast, setContrast, saturation, setSaturation, sharpness, setSharpness }: LeftPanelProps) {
+export function LeftPanel({
+  hasImage, onFile,
+  brightness, setBrightness,
+  contrast, setContrast,
+  saturation, setSaturation,
+  sharpness, setSharpness,
+  onRemoveBg, isRemovingBg,
+}: LeftPanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleDrop = (e: React.DragEvent) => {
@@ -30,6 +39,7 @@ export function LeftPanel({ hasImage, onFile, brightness, setBrightness, contras
       <div className="px-4 py-3 border-b border-white/[0.06]">
         <span className="text-[10px] uppercase tracking-widest text-white/30">Source photo</span>
       </div>
+
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* Upload zone */}
         <div
@@ -51,6 +61,35 @@ export function LeftPanel({ hasImage, onFile, brightness, setBrightness, contras
           <p className="text-xs text-white/50 font-medium">{hasImage ? "Replace photo" : "Upload photo"}</p>
           <p className="text-[10px] text-white/20 mt-1">Any size · JPG, PNG, WEBP</p>
         </div>
+
+        {/* Remove BG button */}
+        {hasImage && (
+          <button
+            onClick={onRemoveBg}
+            disabled={isRemovingBg}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {isRemovingBg ? (
+              <>
+                <svg className="animate-spin" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <circle cx="6" cy="6" r="5" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" />
+                  <path d="M6 1a5 5 0 015 5" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+                <span className="text-xs text-white/40">Removing...</span>
+              </>
+            ) : (
+              <>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <rect x="1" y="1" width="4" height="4" rx="0.75" fill="rgba(255,255,255,0.15)" />
+                  <rect x="7" y="1" width="4" height="4" rx="0.75" fill="rgba(255,255,255,0.05)" />
+                  <rect x="1" y="7" width="4" height="4" rx="0.75" fill="rgba(255,255,255,0.05)" />
+                  <rect x="7" y="7" width="4" height="4" rx="0.75" fill="rgba(255,255,255,0.15)" />
+                </svg>
+                <span className="text-xs text-white/50 font-medium">Remove background</span>
+              </>
+            )}
+          </button>
+        )}
 
         {/* Adjustment sliders */}
         {hasImage && (
