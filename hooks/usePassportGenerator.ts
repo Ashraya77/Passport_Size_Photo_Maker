@@ -1,12 +1,6 @@
 import { useState, useCallback } from "react";
 import { CropBox } from "./useCropBox";
-
-const DPI = 300, MM2PX = DPI / 25.4;
-const A6_W = Math.round(105 * MM2PX);
-const A6_H = Math.round(148 * MM2PX);
-const PP_W = Math.round(30 * MM2PX);
-const PP_H = Math.round(38 * MM2PX);
-const MARGIN = Math.round(3 * MM2PX);
+import { PASSPORT_LAYOUT } from "@/lib/passportLayout";
 
 interface Adjustments { brightness: number; contrast: number; saturation: number; }
 
@@ -26,11 +20,11 @@ export function usePassportGenerator() {
     await new Promise((r) => setTimeout(r, 50));
 
     const canvas = document.createElement("canvas");
-    canvas.width = A6_W;
-    canvas.height = A6_H;
+    canvas.width = PASSPORT_LAYOUT.paper.widthPx;
+    canvas.height = PASSPORT_LAYOUT.paper.heightPx;
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, A6_W, A6_H);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     const s = displayScale * (zoom / 100);
     const srcX = cropBox.x / s, srcY = cropBox.y / s;
@@ -38,10 +32,20 @@ export function usePassportGenerator() {
 
     ctx.filter = `brightness(${1 + adj.brightness / 100}) contrast(${1 + adj.contrast / 100}) saturate(${1 + adj.saturation / 100})`;
     let col = 0, row = 0;
-    for (let i = 0; i < 9; i++) {
-      ctx.drawImage(image, srcX, srcY, srcW, srcH, MARGIN + col * (PP_W + MARGIN), MARGIN + row * (PP_H + MARGIN), PP_W, PP_H);
+    for (let i = 0; i < PASSPORT_LAYOUT.grid.count; i++) {
+      ctx.drawImage(
+        image,
+        srcX,
+        srcY,
+        srcW,
+        srcH,
+        PASSPORT_LAYOUT.margin.px + col * (PASSPORT_LAYOUT.photo.widthPx + PASSPORT_LAYOUT.margin.px),
+        PASSPORT_LAYOUT.margin.px + row * (PASSPORT_LAYOUT.photo.heightPx + PASSPORT_LAYOUT.margin.px),
+        PASSPORT_LAYOUT.photo.widthPx,
+        PASSPORT_LAYOUT.photo.heightPx
+      );
       col++;
-      if (col >= 3) { col = 0; row++; }
+      if (col >= PASSPORT_LAYOUT.grid.columns) { col = 0; row++; }
     }
     ctx.filter = "none";
 

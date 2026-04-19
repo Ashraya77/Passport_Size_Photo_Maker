@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-
-const PASSPORT_RATIO = 35 / 45;
+import { PASSPORT_RATIO } from "@/lib/passportLayout";
 
 export interface CropBox { x: number; y: number; w: number; h: number; }
 type DragMode = "move" | "tl" | "tr" | "bl" | "br" | null;

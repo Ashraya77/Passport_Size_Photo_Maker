@@ -60,7 +60,12 @@ export default function StudioPage() {
             onFile={handleFile}
             onMouseDown={onMouseDown} onMouseMove={onMouseMove}
             onMouseUp={onMouseUp}    getCursor={getCursor}
-            onZoomChange={(v) => { setZoom(v); image && initCrop(image, displayScale, v); }}
+            onZoomChange={(v) => {
+              setZoom(v);
+              if (image) {
+                initCrop(image, displayScale, v);
+              }
+            }}
             onResetCrop={() => image && initCrop(image, displayScale, zoom)}
           />
         </div>
