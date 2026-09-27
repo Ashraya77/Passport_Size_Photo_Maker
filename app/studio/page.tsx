@@ -8,6 +8,14 @@ import { RightPanel } from "@/components/ui/RightPanel";
 import { useImageLoader } from "@/hooks/useImageLoader";
 import { useCropBox } from "@/hooks/useCropBox";
 import { usePassportGenerator } from "@/hooks/usePassportGenerator";
+import {
+  CopyCount,
+  createPassportSheetLayout,
+  getValidCopyCounts,
+  PASSPORT_PHOTO,
+  SHEET_PRESETS,
+  SheetSize,
+} from "@/lib/passportLayout";
 
 export default function StudioPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -18,6 +26,8 @@ export default function StudioPage() {
   const [contrast, setContrast] = useState(0);
   const [saturation, setSaturation] = useState(0);
   const [sharpness, setSharpness] = useState(0);
+  const [sheetSize, setSheetSize] = useState<SheetSize>("a6");
+  const [copyCount, setCopyCount] = useState<CopyCount>(9);
 
   const {
     image,
@@ -39,6 +49,15 @@ export default function StudioPage() {
 
   const [isRemovingBg, setIsRemovingBg] = useState(false);
   const [currentFile, setCurrentFile] = useState<File | null>(null);
+  const validCopyCounts = getValidCopyCounts();
+  const sheet = SHEET_PRESETS[sheetSize];
+  const layout = createPassportSheetLayout(
+    sheet.widthPx,
+    sheet.heightPx,
+    PASSPORT_PHOTO.widthPx,
+    PASSPORT_PHOTO.heightPx,
+    copyCount,
+  );
   const handleFile = (file: File) => {
     setCurrentFile(file); // <-- add this line
     loadFile(file, (img) => {
@@ -68,7 +87,21 @@ export default function StudioPage() {
       brightness,
       contrast,
       saturation,
-    });
+    }, layout);
+  const handleSheetSizeChange = (nextSheetSize: SheetSize) => {
+    const nextValidCounts = getValidCopyCounts();
+    setSheetSize(nextSheetSize);
+    setCopyCount((current) =>
+      nextValidCounts.includes(current)
+        ? current
+        : nextValidCounts[nextValidCounts.length - 1]!,
+    );
+    resetOutput();
+  };
+  const handleCopyCountChange = (nextCopyCount: CopyCount) => {
+    setCopyCount(nextCopyCount);
+    resetOutput();
+  };
   async function handleRemoveBg() {
     if (!currentFile) return;
     setIsRemovingBg(true);
@@ -138,8 +171,14 @@ export default function StudioPage() {
           generating={generating}
           outputUrl={outputUrl}
           hasImage={!!image}
+          layout={layout}
+          sheetSize={sheetSize}
+          copyCount={copyCount}
+          validCopyCounts={validCopyCounts}
+          onSheetSizeChange={handleSheetSizeChange}
+          onCopyCountChange={handleCopyCountChange}
           onGenerate={handleGenerate}
-          onDownload={() => download(outputUrl)}
+          onDownload={() => download(outputUrl, sheetSize, layout.grid.count)}
           onRecrop={resetOutput}
         />
       </div>
